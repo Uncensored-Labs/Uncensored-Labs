@@ -1,5 +1,6 @@
 "use client";
 
+import { searchModels } from "@/lib/model-selection";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { MagnifyingGlass, X } from "@phosphor-icons/react";
@@ -24,21 +25,10 @@ export function ModelSearch() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const filtered = useMemo(() => {
-    const term = query.trim().toLowerCase();
-    if (!term) return models.data?.models.slice(0, 8) ?? [];
-    return (
-      models.data?.models
-        .filter(model =>
-          [model.displayName, model.providerName, model.providerModelId, ...model.capabilities]
-            .filter(Boolean)
-            .join(" ")
-            .toLowerCase()
-            .includes(term),
-        )
-        .slice(0, 12) ?? []
-    );
-  }, [models.data, query]);
+  const filtered = useMemo(
+    () => searchModels(models.data?.models ?? [], query),
+    [models.data, query],
+  );
 
   return (
     <>
