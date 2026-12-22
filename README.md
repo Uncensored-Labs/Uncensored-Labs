@@ -1,23 +1,39 @@
 # Uncensored Labs
 
-[uncensoredlabs.work](https://uncensoredlabs.work)
+**Pick your model. Run inference. Turn the output into images and speech.**
 
-Solana-connected AI inference interface with live OpenRouter model discovery, text inference, and an image/voice studio. Next.js 16, React 19, TypeScript.
+[Open the app](https://uncensoredlabs.work) · [Explore models](https://uncensoredlabs.work/models) · [Compare](https://uncensoredlabs.work/compare) · [Chat](https://uncensoredlabs.work/chat) · [Studio](https://uncensoredlabs.work/studio)
 
-## Running
+Uncensored Labs is an open-source AI workspace for people who want control over the models they run. Bring your own API keys and move from model selection to a finished voiceover in one place.
 
-`pnpm install --frozen-lockfile`, then `pnpm dev`. Validate with `pnpm typecheck`, `pnpm test`, and `pnpm build`.
+## Find the right model
 
-## Current functionality
+Browse the live OpenRouter catalog and put **up to three models side by side**. Compare pricing, context windows and availability. Check where each price came from before you run a prompt.
 
-- Solana wallet connection: Phantom, Solflare, Backpack, Trust Wallet.
-- Live OpenRouter catalog; text inference uses a user-provided OpenRouter API key, held only in component memory and forwarded to the fixed provider endpoint.
-- Image and voice generation use a user-provided OpenAI API key, with explicit billing approval.
-- Official provider and privacy ecosystem directory. Directory entries do not imply partnerships or installed integrations.
-- XMR/ZEC payment and usage reward product direction is presented as coming soon. Native chain invoice verification, funded reward accounting, and payout infrastructure are not connected. Solana connection does not bridge XMR/ZEC or execute a payment.
-- Legacy EVM payment endpoints return HTTP 410. Retained legacy libraries are not used by the current UI.
+## From prompt to production
 
-No API keys are stored in localStorage, cookies, or the repository. Prompts are forwarded to the chosen inference provider. No ZK proof generation or confidential inference is claimed.
+- **Chat** — Run text inference through OpenRouter. Draft a script, challenge an argument or refine an image prompt.
+- **Image Studio** — Turn a prompt into artwork and download the PNG.
+- **Voice Studio** — Paste your script and generate narration with OpenAI’s TTS-1 and the Alloy voice. Export the audio as an MP3.
+
+## Wallets and privacy
+
+Connect Phantom, Solflare, Backpack or Trust Wallet on Solana. Explore the directory of AI providers and privacy projects.
+
+**On the roadmap** — Monero (XMR) and Zcash (ZEC) payments, plus usage rewards.
+
+## Run locally
+
+Built with Next.js 16, React 19 and TypeScript.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open [localhost:3000](http://localhost:3000). Enter your OpenRouter key for chat or your OpenAI key for Studio. Keys stay in memory during use. The app forwards requests to the selected provider and asks for billing approval before image or voice generation.
+
+Run `pnpm typecheck`, `pnpm test` and `pnpm build` to validate changes.
 
 ## License
 
