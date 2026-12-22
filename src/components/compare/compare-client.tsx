@@ -1,5 +1,6 @@
 "use client";
 
+import { comparisonSlugs } from "@/lib/model-selection";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowsClockwise, CaretDown, Plus, X } from "@phosphor-icons/react";
@@ -13,7 +14,7 @@ import type { InferenceResource } from "@/lib/domain/types";
 const columns = [
   ["Input / 1M tokens", (model: InferenceResource) => model.inputPricePerMillion !== null ? `$${model.inputPricePerMillion.toFixed(3)}` : formatPrice(model.fixedCallPriceUsdg)],
   ["Price evidence", (model: InferenceResource) => model.paymentValidation === "challenge" ? "Live quote" : model.paymentValidation === "catalog" ? "Catalog" : "Unknown"],
-  ["Billing", (_model: InferenceResource) => "Provider API account"],
+  ["Billing", () => "Provider API account"],
   ["Observed latency", (model: InferenceResource) => formatLatency(model.observedLatencyMs)],
   ["Context", (model: InferenceResource) => formatContext(model.contextWindow)],
   ["Max output", (model: InferenceResource) => model.maxOutputTokens?.toLocaleString() ?? "N/A"],
@@ -30,7 +31,7 @@ function ModelSlot({ index, model, models, selected, onChange, onRemove }: { ind
 
 export function CompareClient({ initial }: { initial: string[] }) {
   const query = useModels();
-  const [selected, setSelected] = useState(initial.slice(0, 3));
+  const [selected, setSelected] = useState(() => comparisonSlugs(initial));
   const [prompt, setPrompt] = useState("");
   const [preparedPrompt, setPreparedPrompt] = useState<string | null>(null);
   const seeded = useRef(false);
@@ -39,26 +40,28 @@ export function CompareClient({ initial }: { initial: string[] }) {
 
   useEffect(() => {
     const candidates = query.data?.models.filter(model => model.uptimeState === "available") ?? [];
-    if (seeded.current || initial.length > 0 || candidates.length < 3) return;
+    if (seeded.current || selected.length > 0 || candidates.length < 3) return;
     seeded.current = true;
     setSelected(candidates.slice(0, 3).map(model => model.slug));
-  }, [initial.length, query.data]);
+  }, [selected.length, query.data]);
 
   const contextValues = models.map(model => model.contextWindow).filter((value): value is number => value !== null);
   const bestContext = contextValues.length > 0 ? Math.max(...contextValues) : null;
   const hasContextDifference = new Set(contextValues).size > 1;
 
   function replaceSlot(index: number, slug: string) {
+    seeded.current = true;
     setPreparedPrompt(null);
     setSelected(current => {
       const next = [...current];
       if (!slug) next.splice(index, 1);
       else next[index] = slug;
-      return next.filter((value, valueIndex, values) => values.indexOf(value) === valueIndex).slice(0, 3);
+      return comparisonSlugs(next);
     });
   }
 
   function removeSlot(index: number) {
+    seeded.current = true;
     setPreparedPrompt(null);
     setSelected(current => current.filter((_, currentIndex) => currentIndex !== index));
   }
