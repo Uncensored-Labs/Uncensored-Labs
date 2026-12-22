@@ -15,14 +15,14 @@ const requestSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const parsed = requestSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid route request" }, { status: 400 });
+  }
   try {
-    const body = requestSchema.parse(await request.json());
     const report = await getCatalog();
-    return NextResponse.json(routeModels(report.models, body));
-  } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Invalid route request" },
-      { status: 400 },
-    );
+    return NextResponse.json(routeModels(report.models, parsed.data));
+  } catch {
+    return NextResponse.json({ error: "Routing unavailable" }, { status: 503 });
   }
 }
